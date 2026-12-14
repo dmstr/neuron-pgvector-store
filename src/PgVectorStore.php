@@ -79,7 +79,7 @@ class PgVectorStore implements VectorStoreInterface
     /** Store column `model`, declared filterable in every schema of this store. */
     public const MODEL_FIELD = 'model';
 
-    public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/';
+    public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/D';
 
     public const MAX_MODEL_LENGTH = 190;
 
@@ -827,7 +827,7 @@ class PgVectorStore implements VectorStoreInterface
      */
     protected static function assertValidIndexMethod(string $indexMethod): string
     {
-        if (preg_match('/^[a-z_]+$/', $indexMethod) !== 1) {
+        if (preg_match('/^[a-z_]+$/D', $indexMethod) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid index method "%s".', $indexMethod));
         }
 
