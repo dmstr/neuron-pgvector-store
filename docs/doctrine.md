@@ -13,7 +13,7 @@ use Dmstr\NeuronPgvectorStore\Doctrine\VectorType;
 Type::addType(VectorType::VECTOR, VectorType::class);
 ```
 
-Map the store's dimensionless column without `length` (`#[ORM\Column(type: VectorType::VECTOR)]`); a fixed-dimension `vector(N)` column is declared with `length: N`. The PHP value is a float array, the database value the pgvector literal `[0.1,0.2,...]`; `null` reads as an empty array. The type supports PostgreSQL only and throws a `RuntimeException` on other platforms.
+Map the store's dimensionless column without `length` (`#[ORM\Column(type: VectorType::VECTOR)]`); a fixed-dimension `vector(N)` column is declared with `length: N`. The PHP value is a float array, the database value the pgvector literal `[0.1,0.2,...]`; `null` reads as an empty array. The type supports PostgreSQL only and throws a `RuntimeException` when a column declaration is generated for another platform.
 
 ## The ORM schema tool
 

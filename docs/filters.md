@@ -17,7 +17,11 @@ A filter may name
 Any other key throws a `DocumentSchemaException` (a subclass of neuron-ai's `VectorStoreException`), also through `withFilters()` and `deleteByModel()`, whose arrays are validated like `Filter::eq()` conditions; a non-scalar value there throws a `VectorStoreException`. Pass the same schema at every construction of the store, because it is not stored in the database.
 
 ```php
- = new PgVectorStore(, schema: DocumentSchema::of(
+use Dmstr\NeuronPgvectorStore\PgVectorStore;
+use NeuronAI\RAG\Schema\DocumentField;
+use NeuronAI\RAG\Schema\DocumentSchema;
+
+$store = new PgVectorStore($pdo, schema: DocumentSchema::of(
     DocumentField::string('collection')->filterable(),
     DocumentField::integer('year')->filterable(),
 ));
@@ -39,8 +43,10 @@ Any other key throws a `DocumentSchemaException` (a subclass of neuron-ai's `Vec
 ```php
 use NeuronAI\RAG\VectorStore\Filter\Filter;
 use NeuronAI\RAG\VectorStore\Filter\FilterGroup;
+use NeuronAI\RAG\VectorStore\SearchRequest;
 
- = ->search(new SearchRequest(, FilterGroup::allOf(
+$nomic = $store->forModel('nomic-embed-text', 768);   // search() needs a scoped instance
+$hits = $nomic->search(new SearchRequest($embedding, FilterGroup::allOf(
     Filter::eq('collection', 'manuals'),
     FilterGroup::anyOf(Filter::gte('year', 2024), Filter::eq('sourceType', 'faq')),
 )));

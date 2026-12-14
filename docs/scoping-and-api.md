@@ -42,7 +42,7 @@ Every returned document carries its model in the metadata under `model`. On an u
 
 ## Search internals
 
-With the `hnsw` index method, `search()` runs `SET hnsw.iterative_scan = strict_order` on the connection before the query. HNSW hands out `hnsw.ef_search` (default 40) candidates before the filters apply; when they all belong to other models or collections, a search without iterative scans finds nothing. The setting stays on the PDO session.
+With the `hnsw` index method, `search()` runs `SET hnsw.iterative_scan = strict_order` on the connection before the query. HNSW hands out `hnsw.ef_search` (default 40) candidates before the filters apply; when they all belong to other models or collections, a search without iterative scans finds nothing. The setting stays on the PDO session. `hnsw.iterative_scan` and the per-model partial expression indexes need pgvector >= 0.8, which is why the README asks for that version.
 
 `searchSql($request)` and `searchParameters($request)` return the statement and its parameters, and `keywordSearchSql($language)` and `keywordSearchParameters($query)` those of the keyword search, for example for `EXPLAIN`.
 
@@ -61,7 +61,7 @@ Higher is closer in every case, and the order of the hits follows the distance. 
 ## Deletes
 
 - `delete(FilterExpression $filters)` deletes the rows matching a portable filter ([filters.md](filters.md)).
-- `deleteBy($sourceType, $sourceName = null)` is shorthand for `delete()` with `sourceType` (and `sourceName`).
+- `deleteBy($sourceType, $sourceName = null)` is shorthand for `delete()` with `sourceType` (and `sourceName`); the neuron-ai 3.x name `deleteBySource()` does not exist.
 - `deleteByModel($model, array $filters = [])` deletes all rows of one model, optionally only those whose metadata contains `$filters`, on scoped and unscoped instances alike.
 
 ```php
