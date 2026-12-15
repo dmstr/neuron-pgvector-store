@@ -79,7 +79,7 @@ class PgVectorStore implements VectorStoreInterface
     /** Store column `model`, declared filterable in every schema of this store. */
     public const MODEL_FIELD = 'model';
 
-    public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/';
+    public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/D';
 
     public const MAX_MODEL_LENGTH = 190;
 
@@ -298,7 +298,9 @@ class PgVectorStore implements VectorStoreInterface
     }
 
     /**
-     * Upserts documents (by id) as rows of the scoped model.
+     * Upserts documents (by id) as rows of the scoped model. All documents
+     * are validated (schema, embedding, vector length) before the first
+     * row is written.
      *
      * @throws \LogicException           when the instance is not scoped to a model
      * @throws \InvalidArgumentException when a vector has the wrong length
@@ -313,6 +315,11 @@ class PgVectorStore implements VectorStoreInterface
         }
 
         $this->validateDocuments($documents);
+        foreach ($documents as $document) {
+            /** @var float[] $vector validateDocuments() refused documents without embedding */
+            $vector = $document->getEmbedding();
+            $this->assertVectorLength($vector, $dimension);
+        }
 
         $stmt = $this->pdo->prepare(sprintf(
             <<<'SQL'
@@ -330,9 +337,8 @@ class PgVectorStore implements VectorStoreInterface
         ));
 
         foreach ($documents as $document) {
-            /** @var float[] $vector validateDocuments() refused documents without embedding */
+            /** @var float[] $vector checked above */
             $vector = $document->getEmbedding();
-            $this->assertVectorLength($vector, $dimension);
 
             $stmt->execute([
                 ':id' => $document->getId(),
@@ -827,7 +833,7 @@ class PgVectorStore implements VectorStoreInterface
      */
     protected static function assertValidIndexMethod(string $indexMethod): string
     {
-        if (preg_match('/^[a-z_]+$/', $indexMethod) !== 1) {
+        if (preg_match('/^[a-z_]+$/D', $indexMethod) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid index method "%s".', $indexMethod));
         }
 

@@ -128,6 +128,22 @@ final class PgVectorStoreTest extends TestCase
         $this->small->addDocument($this->document(self::DOC_A, 'wrong length', [], [1, 0, 0], self::LARGE_DIM));
     }
 
+    public function testWrongVectorLengthInABatchWritesNothing(): void
+    {
+        $batch = [
+            $this->document(self::DOC_A, 'right length', [], [1, 0, 0], self::SMALL_DIM),
+            $this->document(self::DOC_B, 'wrong length', [], [1, 0, 0], self::LARGE_DIM),
+        ];
+
+        try {
+            $this->small->addDocuments($batch);
+            self::fail('A vector of the wrong length must be rejected.');
+        } catch (\InvalidArgumentException) {
+        }
+
+        self::assertSame(0, (int) $this->pdo->query(sprintf('SELECT count(*) FROM %s', self::TABLE))->fetchColumn());
+    }
+
     public function testWrongQueryLengthIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
